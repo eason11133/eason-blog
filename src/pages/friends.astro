@@ -10,6 +10,12 @@ const [sites, formSettings] = live ? await Promise.all([getCmsFriends(), getCmsF
 const safeSiteUrl=(value: string | undefined) => { try { const u=new URL(value || ''); return u.protocol==='https:' && !u.username && !u.password ? u.href : ''; } catch { return ''; } };
 const ownSiteUrl=safeSiteUrl(formSettings?.siteUrl)||Astro.url.origin;
 const ownImageUrl=safeSiteUrl(formSettings?.siteImage);
+const ownSiteYaml = formSettings ? [
+  '- name: '+JSON.stringify(formSettings.siteName),
+  '  url: '+JSON.stringify(ownSiteUrl),
+  '  desc: '+JSON.stringify(formSettings.siteDescription),
+  '  image: '+JSON.stringify(ownImageUrl),
+].join('\n') : '';
 const avatarUrl = (avatar?: string) => {
   if (typeof avatar !== 'string' || !avatar) return '';
   if (/^\/media\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(avatar)) return LIVE_CMS_ORIGIN + avatar;
@@ -46,11 +52,21 @@ const avatarUrl = (avatar?: string) => {
         <p class="friends-empty">目前還沒有友站。</p>
       )}
       {live && formSettings && (
+        <section class="friend-info" aria-label={formSettings.infoLabel}>
+          <h2>{formSettings.infoLabel}</h2>
+          <div class="friend-yaml">
+            <div class="friend-yaml-header"><span>YAML</span><button type="button" id="copy-friend-info">複製</button></div>
+            <pre><code id="friend-info-yaml">{ownSiteYaml}</code></pre>
+          </div>
+          <span id="friend-copy-status" class="friend-copy-status" role="status" aria-live="polite"></span>
+        </section>
+      )}
+      {live && formSettings && (
         <details id="friend-apply" class="friend-apply">
           <summary class="friend-apply-summary">{formSettings.heading}</summary>
           <div class="friend-apply-body">
           {formSettings.intro && <p style="white-space:pre-wrap">{formSettings.intro}</p>}
-          <details class="friend-info"><summary>{formSettings.infoLabel}</summary><p>網站名稱：{formSettings.siteName}<br />網址：<a href={ownSiteUrl}>{ownSiteUrl}</a>{formSettings.siteDescription && <><br />簡介：{formSettings.siteDescription}</>}{ownImageUrl && <><br />頭像：<a href={ownImageUrl} target="_blank" rel="noopener noreferrer">{ownImageUrl}</a></>}</p></details>
+
           <form id="friend-request-form" method="post" action="/api/friend-requests" data-success-message={formSettings.successMessage}>
             <label>{formSettings.nameLabel}<input name="name" required maxlength="100" placeholder={formSettings.namePlaceholder} /></label>
             <label>{formSettings.urlLabel}<input name="url" type="url" required maxlength="1500" placeholder={formSettings.urlPlaceholder} /></label>
@@ -98,9 +114,16 @@ const avatarUrl = (avatar?: string) => {
   .friend-apply-body { max-width:680px; margin-inline:auto; padding:12px 0 0; }
   .friend-apply-body > p { margin:0 0 12px; font-size:.9rem; }
   .friend-apply p { color:#b7c8df; line-height:1.7; }
-  .friend-info { margin: 0 0 18px; color:#a9bbd3; }
-  .friend-info summary { cursor:pointer; }
-  .friend-info p { overflow-wrap:anywhere; margin:10px 0 0; }
+  .friend-info { max-width:680px; margin:28px auto 0; color:#c6d4e7; }
+  .friend-info h2 { margin:0 0 10px; font-size:1.05rem; color:#edf3fc; }
+  .friend-yaml { border:1px solid rgba(158,186,221,.18); border-radius:9px; overflow:hidden; background:rgba(12,27,45,.24); }
+  .friend-yaml-header { display:flex; align-items:center; justify-content:space-between; padding:6px 12px; color:#a9bbd3; font-size:.78rem; }
+  .friend-yaml-header button { border:0; background:transparent; color:#c6d4e7; padding:5px 8px; font:inherit; cursor:pointer; }
+  .friend-yaml-header button:hover { color:white; }
+  .friend-yaml pre { margin:0; padding:8px 12px 12px; overflow-x:auto; background:transparent; font-size:.86rem; line-height:1.65; white-space:pre; }
+  .friend-yaml code { padding:0; background:transparent; color:#e7effa; font:inherit; }
+  .friend-copy-status { font-size:.8rem; color:#a9bbd3; }
+  .friend-copy-status:empty { display:none; }
   #friend-request-form { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px 14px; }
   #friend-request-form label:has(textarea), #friend-request-form label:has(input[name="avatar"]), .friend-form-status { grid-column:1 / -1; }
   @media(max-width:560px) { #friend-request-form { grid-template-columns:1fr; } }

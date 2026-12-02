@@ -63,6 +63,10 @@ test('friend application copy is editable by admin without modifying friend link
  const call=(path,method='GET',body,cookie='')=>worker.fetch(new Request(origin+path,{method,headers:{Origin:origin,Cookie:cookie,'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)}),env);
  const current=await (await call('/api/friend-form')).json();
  assert.equal(current.heading,'申請友站');
+ assert.equal(current.siteName,"Eason");
+ assert.equal(current.siteUrl,"https://eason-blog-web-live.eason456h.workers.dev/");
+ assert.equal(current.siteDescription,"嗎的交大我記住你了操，不讓我讀12年陽明");
+ assert.equal(current.siteImage,"https://eason-blog-web-live.eason456h.workers.dev/image/img202311202145460031.jpg");
  assert.equal((await call('/api/admin/friend-form','PUT',{intro:'new'})).status,401);
  const login=await call('/api/admin/login','POST',{password:'test-password'}),cookie=login.headers.get('Set-Cookie').split(';')[0];
  const sites=[{name:'Friend',url:'https://example.com/',description:'hello'}];
@@ -74,4 +78,18 @@ test('friend application copy is editable by admin without modifying friend link
  assert.equal((await call('/api/admin/friend-form','PUT',{...updated,siteImage:'javascript:alert(1)'},cookie)).status,400);
  assert.equal((await (await call('/api/friend-form')).json()).intro,'歡迎交換');
  assert.ok(adminHtml.includes('friend-form-settings'));sqlite.close();
+});
+
+test('site info migration fills supplied fields without overwriting other settings',()=>{
+ const db=new DatabaseSync(':memory:');
+ db.exec(sql('0009_friend_form_settings.sql'));
+ db.prepare('INSERT INTO friend_form_settings VALUES(1,?,?)').run(JSON.stringify({intro:'custom intro',heading:'custom heading',siteName:'old'}),'now');
+ db.exec(sql('0010_own_friend_info.sql'));
+ const saved=JSON.parse(db.prepare('SELECT value_json FROM friend_form_settings WHERE singleton=1').get().value_json);
+ assert.equal(saved.intro,'custom intro');assert.equal(saved.heading,'custom heading');
+ assert.equal(saved.siteName,"Eason");
+ assert.equal(saved.siteUrl,"https://eason-blog-web-live.eason456h.workers.dev/");
+ assert.equal(saved.siteDescription,"嗎的交大我記住你了操，不讓我讀12年陽明");
+ assert.equal(saved.siteImage,"https://eason-blog-web-live.eason456h.workers.dev/image/img202311202145460031.jpg");
+ db.close();
 });

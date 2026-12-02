@@ -5,6 +5,22 @@ export function initFriendsPage() {
     img.addEventListener('error',()=>{img.hidden=true;},{once:true});
     if(img.complete && img.naturalWidth===0)img.hidden=true;
   });
+  const copy=document.querySelector<HTMLButtonElement>('#copy-friend-info');
+  const yaml=document.querySelector<HTMLElement>('#friend-info-yaml');
+  const copyStatus=document.querySelector<HTMLElement>('#friend-copy-status');
+  if(copy&&yaml&&copyStatus&&copy.dataset.ready!=='true'){
+    copy.dataset.ready='true';
+    copy.addEventListener('click',async()=>{
+      try{
+        await navigator.clipboard.writeText(yaml.textContent||'');
+        copyStatus.textContent='已複製';
+      }catch{
+        const selection=window.getSelection();
+        if(selection){const range=document.createRange();range.selectNodeContents(yaml);selection.removeAllRanges();selection.addRange(range);}
+        copyStatus.textContent='請手動複製選取的文字';
+      }
+    });
+  }
   const form=document.querySelector<HTMLFormElement>('#friend-request-form');
   if(!form||form.dataset.ready==='true')return;
   form.dataset.ready='true';
