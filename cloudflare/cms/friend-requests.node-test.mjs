@@ -97,3 +97,14 @@ test('site info migration fills supplied fields without overwriting other settin
  assert.equal(migrated.siteUrl,"");assert.equal(migrated.siteImage,"/image/img202311202145460031.jpg");assert.equal(migrated.intro,"custom intro");
  db.close();
 });
+
+test('twcat0503 migration appends exactly once and preserves existing friends',()=>{
+ const db=new DatabaseSync(':memory:');
+ db.exec(sql('0004_friend_sites.sql'));
+ const existing={name:'Existing',url:'https://existing.test/',description:'hello'};
+ db.prepare('INSERT INTO friend_sites VALUES(1,?,?)').run(JSON.stringify([existing]),'now');
+ db.exec(sql('0012_add_twcat0503_friend.sql'));
+ db.exec(sql('0012_add_twcat0503_friend.sql'));
+ assert.deepEqual(JSON.parse(db.prepare('SELECT links_json FROM friend_sites WHERE singleton=1').get().links_json),[existing,{name:'twcat0503',url:'https://twcat0503.org/',description:'一隻菜菜喵',avatar:'https://twcat0503.org/icon.jpg'}]);
+ db.close();
+});
