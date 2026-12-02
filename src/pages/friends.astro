@@ -8,8 +8,11 @@ export const prerender = import.meta.env.PUBLIC_EASON_LIVE !== 'true';
 const live = import.meta.env.PUBLIC_EASON_LIVE === 'true';
 const [sites, formSettings] = live ? await Promise.all([getCmsFriends(), getCmsFriendForm()]) : [[], null] as const;
 const safeSiteUrl=(value: string | undefined) => { try { const u=new URL(value || ''); return u.protocol==='https:' && !u.username && !u.password ? u.href : ''; } catch { return ''; } };
-const ownSiteUrl=safeSiteUrl(formSettings?.siteUrl)||Astro.url.origin;
-const ownImageUrl=safeSiteUrl(formSettings?.siteImage);
+const ownSiteUrl=safeSiteUrl(formSettings?.siteUrl)||new URL('/',Astro.url).href;
+const imageSetting=formSettings?.siteImage||'';
+const ownImageUrl=imageSetting.startsWith('/')&&!imageSetting.startsWith('//')&&!/[\s\\\u0000-\u001f\u007f]/.test(imageSetting)
+  ? new URL(imageSetting,Astro.url.origin).href
+  : safeSiteUrl(imageSetting);
 const ownSiteYaml = formSettings ? [
   '- name: '+JSON.stringify(formSettings.siteName),
   '  url: '+JSON.stringify(ownSiteUrl),

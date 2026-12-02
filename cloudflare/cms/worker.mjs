@@ -120,7 +120,7 @@ async function listFriendSites(db) {
   const row = await db.prepare('SELECT links_json FROM friend_sites WHERE singleton=1').first();
   return normalizeFriendSites(safeJsonParse(row?.links_json || '[]', [])) || [];
 }
-const friendFormDefaults={"heading":"申請友站","intro":"有自己的網站或部落格，歡迎來交換友站！送出後由我審核，不用登入，也不強制回加本站。","infoLabel":"本站資訊","siteName":"Eason","siteUrl":"https://eason-blog-web-live.eason456h.workers.dev/","siteDescription":"嗎的交大我記住你了操，不讓我讀12年陽明","siteImage":"https://eason-blog-web-live.eason456h.workers.dev/image/img202311202145460031.jpg","nameLabel":"網站名稱","namePlaceholder":"你的網站名稱","urlLabel":"網站網址","urlPlaceholder":"https://...","descriptionLabel":"簡短介紹","descriptionPlaceholder":"介紹一下你的網站","avatarLabel":"頭像圖片網址（選填）","avatarPlaceholder":"https://.../avatar.png","submitLabel":"送出申請","successMessage":"申請已送出，等我審核後就會出現在友站列表。"};
+const friendFormDefaults={"heading":"申請友站","intro":"有自己的網站或部落格，歡迎來交換友站！送出後由我審核，不用登入，也不強制回加本站。","infoLabel":"本站資訊","siteName":"Eason","siteUrl":"","siteDescription":"嗎的交大我記住你了操，不讓我讀12年陽明","siteImage":"/image/img202311202145460031.jpg","nameLabel":"網站名稱","namePlaceholder":"你的網站名稱","urlLabel":"網站網址","urlPlaceholder":"https://...","descriptionLabel":"簡短介紹","descriptionPlaceholder":"介紹一下你的網站","avatarLabel":"頭像圖片網址（選填）","avatarPlaceholder":"https://.../avatar.png","submitLabel":"送出申請","successMessage":"申請已送出，等我審核後就會出現在友站列表。"};
 const friendFormLimits={"heading":100,"intro":2000,"infoLabel":100,"siteName":100,"siteUrl":1500,"siteDescription":500,"siteImage":1500,"nameLabel":100,"namePlaceholder":200,"urlLabel":100,"urlPlaceholder":200,"descriptionLabel":100,"descriptionPlaceholder":200,"avatarLabel":100,"avatarPlaceholder":200,"submitLabel":100,"successMessage":500};
 function normalizeFriendForm(input){
   if(!input||typeof input!=='object'||Array.isArray(input))return null;
@@ -130,6 +130,13 @@ function normalizeFriendForm(input){
     if(typeof input[key]!=='string'||input[key].length>friendFormLimits[key])return null;
     const value=input[key].trim();
     if(key==='siteUrl'||key==='siteImage'){
+      if(key==='siteImage'&&value.startsWith('/')){
+        if(value.startsWith('//')||/[\s\\\u0000-\u001f\u007f]/.test(value))return null;
+        const u=new URL(value,'https://relative.invalid');
+        if(u.origin!=='https://relative.invalid')return null;
+        result[key]=u.pathname+u.search+u.hash;
+        continue;
+      }
       if(value){try{const u=new URL(value);if(u.protocol!=='https:'||u.username||u.password)return null;result[key]=u.href;}catch{return null;}}
       else result[key]='';
     }else if(key.endsWith('Label')||key==='heading'||key==='siteName'||key==='successMessage'){

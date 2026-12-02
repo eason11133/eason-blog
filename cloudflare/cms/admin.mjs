@@ -224,7 +224,7 @@ nav{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}nav button[aria-curr
 <div class="field"><label for="friend-form-siteName">本站名稱</label><input id="friend-form-siteName" type="text" maxlength="100" required></div>
 <div class="field"><label for="friend-form-siteUrl">本站網址（留空使用目前網站網址）</label><input id="friend-form-siteUrl" type="url" maxlength="1500"></div>
 <div class="field span-2"><label for="friend-form-siteDescription">本站簡介</label><textarea id="friend-form-siteDescription" rows="3" maxlength="500"></textarea></div>
-<div class="field"><label for="friend-form-siteImage">本站頭像圖片網址</label><input id="friend-form-siteImage" type="url" maxlength="1500"></div>
+<div class="field"><label for="friend-form-siteImage">本站頭像（相對路徑或 HTTPS 網址）</label><input id="friend-form-siteImage" type="text" maxlength="1500" placeholder="/image/avatar.jpg"><small>本站圖片建議填 /image/…，換網域後會自動更新公開網址。</small></div>
 <div class="field"><label for="friend-form-nameLabel">名稱欄位名稱</label><input id="friend-form-nameLabel" type="text" maxlength="100" required></div>
 <div class="field"><label for="friend-form-namePlaceholder">名稱欄位提示</label><input id="friend-form-namePlaceholder" type="text" maxlength="200"></div>
 <div class="field"><label for="friend-form-urlLabel">網址欄位名稱</label><input id="friend-form-urlLabel" type="text" maxlength="100" required></div>
