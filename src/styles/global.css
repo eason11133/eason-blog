@@ -1534,3 +1534,23 @@ html[data-theme="dark"] body[data-page-id="home"] #stats-card .stats-container {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
+
+/* Touch pull-to-refresh for the site's dedicated scroll container. */
+#pull-refresh-indicator {
+  position: fixed;
+  z-index: 100;
+  top: calc(var(--header-height, 64px) + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  background: #182b42;
+  color: #e7effa;
+  border: 1px solid rgba(158,186,221,.24);
+  border-radius: 999px;
+  padding: 8px 15px;
+  font-size: .82rem;
+  line-height: 1.4;
+  white-space: nowrap;
+  box-shadow: 0 4px 16px rgba(0,0,0,.16);
+}
+#pull-refresh-indicator[hidden] { display: none !important; }
